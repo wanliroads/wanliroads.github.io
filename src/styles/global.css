@@ -50,6 +50,11 @@
   }
 }
 
+.font-calligraphy {
+  font-family:
+    "Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", cursive, serif;
+}
+
 /* Shiki dual-theme support */
 .astro-code {
   border-radius: 0.625rem;

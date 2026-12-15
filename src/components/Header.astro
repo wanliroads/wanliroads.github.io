@@ -12,9 +12,12 @@ const isActive = (href: string) => {
   <div class="mx-auto flex h-14 max-w-[700px] items-center justify-between px-5 sm:px-6">
     <a
       href="/"
-      class="text-[15px] font-semibold tracking-tight text-[var(--text)] transition-opacity hover:opacity-75"
+      class="flex items-baseline gap-1 text-[15px] font-semibold tracking-tight text-[var(--text)] transition-opacity hover:opacity-75"
     >
-      {siteConfig.title}
+      <span>{siteConfig.title}</span>
+      <span class="font-calligraphy text-[17px] font-normal tracking-wide text-[var(--text-muted)]">
+        （行万里路）
+      </span>
     </a>
 
     <div class="flex items-center gap-5">

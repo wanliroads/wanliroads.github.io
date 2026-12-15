@@ -5,9 +5,15 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-[var(--border)] py-8 text-xs text-[var(--text-faint)]">
-  <div class="mx-auto flex max-w-[700px] flex-col items-center justify-between gap-2 px-5 sm:flex-row sm:px-6">
-    <p>© {year} {siteConfig.author.name}. Powered by Astro.</p>
-    <div class="flex items-center gap-4">
+  <div class="mx-auto flex max-w-[700px] flex-col items-center gap-2 px-5 text-center leading-relaxed sm:px-6">
+    <p class="text-[var(--text-muted)]">©2022 - {year} wanli</p>
+    <p class="text-[var(--text-muted)]">
+      那些看似不起波澜的日复一日，会突然在某一天让人看到坚持的意义
+    </p>
+    <p id="loving-time" class="tabular-nums"></p>
+    <p id="running-time" class="tabular-nums"></p>
+
+    <div class="mt-1.5 flex items-center gap-4 text-[11px]">
       <a href="/rss.xml" class="transition-colors hover:text-[var(--text)]">RSS</a>
       <a
         href={siteConfig.author.github}
@@ -20,3 +26,42 @@ const year = new Date().getFullYear();
     </div>
   </div>
 </footer>
+
+<script is:inline>
+  (() => {
+    const lovingEl = document.getElementById('loving-time');
+    const runningEl = document.getElementById('running-time');
+    if (!lovingEl || !runningEl) return;
+
+    const lovingStart = Math.round(Date.UTC(2014, 10, 17, 17, 30, 0) / 1000);
+    const runningStart = Math.round(Date.UTC(2022, 7, 14, 11, 7, 28) / 1000);
+    const offsetMs = 31 * 24 * 3600 * 1000 + 8 * 60 * 60 * 1000;
+
+    function splitDuration(totalSeconds) {
+      let s = Math.max(0, totalSeconds);
+      const years = Math.floor(s / (365 * 24 * 3600));
+      s %= 365 * 24 * 3600;
+      const days = Math.floor(s / (24 * 3600));
+      s %= 24 * 3600;
+      const hours = Math.floor(s / 3600);
+      s %= 3600;
+      const minutes = Math.floor(s / 60);
+      const seconds = s % 60;
+      return [years, days, hours, minutes, seconds];
+    }
+
+    function tick() {
+      const nowSec = Math.round((Date.now() + offsetMs) / 1000);
+      const [ly, ld, lh, lm, ls] = splitDuration(nowSec - lovingStart);
+      lovingEl.innerHTML =
+        `Been spending my life with Zhangyao for ${ly} years ${ld} days ${lh} hours ${lm} minutes ${ls} seconds ` +
+        '<span class="text-rose-500/90" aria-hidden="true">♥</span>';
+
+      const [ry, rd, rh, rm, rs] = splitDuration(nowSec - runningStart);
+      runningEl.textContent = `本站已安全运行 ${ry} 年 ${rd} 天 ${rh} 时 ${rm} 分 ${rs} 秒`;
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>
