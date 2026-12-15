@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import momentsData from '../../data/moments.json';
+import { siteConfig } from '../../site.config';
+
+interface MomentItem {
+  id: number;
+  number: number;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  author: string;
+  url: string;
+  tags: string[];
+  html: string;
+}
+
+const moments = momentsData as MomentItem[];
+
+const formatDateTime = (iso: string) => {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+---
+
+<BaseLayout title="碎碎念" description="随时随地记录的生活片段与零星想法。">
+  <header class="mb-9">
+    <h1 class="text-2xl font-semibold tracking-tight text-[var(--text)]">碎碎念</h1>
+    <p class="mt-1.5 text-sm text-[var(--text-muted)]">
+      零散的想法、日常片段与随手记。
+    </p>
+  </header>
+
+  {
+    moments.length === 0 ? (
+      <div class="rounded-lg border border-dashed border-[var(--border)] bg-[var(--bg-elevated)] px-6 py-10 text-center text-sm text-[var(--text-muted)]">
+        <p>这里还没有碎碎念。</p>
+        <p class="mt-2 text-xs text-[var(--text-faint)]">
+          使用白名单账号（{siteConfig.moments.allowedAuthors.join(', ')}）在仓库发布带有{' '}
+          <code class="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text)]">
+            {siteConfig.moments.label}
+          </code>{' '}
+          标签的 Issue，即可自动同步至此。
+        </p>
+      </div>
+    ) : (
+      <ol class="relative space-y-6 border-l border-[var(--border)] pl-6">
+        {moments.map((m) => (
+          <li class="relative">
+            <span
+              class="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg)] bg-[var(--text-faint)]"
+              aria-hidden="true"
+            />
+            <article class="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-4">
+              <header class="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-faint)]">
+                <time datetime={m.createdAt} class="tabular-nums">
+                  {formatDateTime(m.createdAt)}
+                </time>
+                <div class="flex items-center gap-2">
+                  {m.tags.map((tag) => (
+                    <span class="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
+                      #{tag}
+                    </span>
+                  ))}
+                  <a
+                    href={m.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="transition-colors hover:text-[var(--text)]"
+                    title="查看原 Issue"
+                  >
+                    #{m.number}
+                  </a>
+                </div>
+              </header>
+
+              {m.title && (
+                <h2 class="mb-2 text-[15px] font-medium text-[var(--text)]">{m.title}</h2>
+              )}
+
+              {m.html && (
+                <div class="prose prose-sm prose-editorial max-w-none" set:html={m.html} />
+              )}
+            </article>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</BaseLayout>

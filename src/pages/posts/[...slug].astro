@@ -1,0 +1,122 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Giscus from '../../components/Giscus.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+
+const formatDate = (date: Date) => date.toISOString().slice(0, 10);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article>
+    <header class="mb-8 border-b border-[var(--border)] pb-6">
+      <div class="mb-3 flex flex-wrap items-center gap-2 text-xs text-[var(--text-faint)]">
+        <time datetime={post.data.pubDate.toISOString()} class="tabular-nums">
+          {formatDate(post.data.pubDate)}
+        </time>
+        {
+          post.data.updatedDate && (
+            <>
+              <span>·</span>
+              <span class="tabular-nums">更新于 {formatDate(post.data.updatedDate)}</span>
+            </>
+          )
+        }
+        <span>·</span>
+        <span class="rounded bg-[var(--bg-subtle)] px-2 py-0.5 text-[var(--text-muted)]">
+          {post.data.category}
+        </span>
+      </div>
+
+      <h1 class="text-2xl font-semibold leading-snug tracking-tight text-[var(--text)] sm:text-[26px]">
+        {post.data.title}
+      </h1>
+
+      {
+        post.data.tags.length > 0 && (
+          <div class="mt-3.5 flex flex-wrap gap-1.5">
+            {post.data.tags.map((tag) => (
+              <span class="text-xs text-[var(--text-faint)]">#{tag}</span>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      tocHeadings.length >= 3 && (
+        <details class="mb-8 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-3 text-sm">
+          <summary class="cursor-pointer font-medium text-[var(--text-muted)] select-none">
+            目录
+          </summary>
+          <ul class="mt-2.5 space-y-1.5 border-t border-[var(--border)]/60 pt-2.5 text-xs">
+            {tocHeadings.map((h) => (
+              <li style={`padding-left: ${(h.depth - 2) * 0.75}rem`}>
+                <a
+                  href={`#${h.slug}`}
+                  class="text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )
+    }
+
+    <div class="prose prose-editorial max-w-none">
+      <Content />
+    </div>
+
+    <nav
+      aria-label="上下篇导航"
+      class="mt-12 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-6 text-sm sm:grid-cols-2"
+    >
+      <div>
+        {
+          prevPost && (
+            <a href={`/posts/${prevPost.id}/`} class="group block">
+              <span class="text-xs text-[var(--text-faint)]">← 上一篇</span>
+              <p class="mt-1 font-medium text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                {prevPost.data.title}
+              </p>
+            </a>
+          )
+        }
+      </div>
+      <div class="sm:text-right">
+        {
+          nextPost && (
+            <a href={`/posts/${nextPost.id}/`} class="group block">
+              <span class="text-xs text-[var(--text-faint)]">下一篇 →</span>
+              <p class="mt-1 font-medium text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                {nextPost.data.title}
+              </p>
+            </a>
+          )
+        }
+      </div>
+    </nav>
+
+    <Giscus />
+  </article>
+</BaseLayout>

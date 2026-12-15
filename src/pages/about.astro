@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../site.config';
+---
+
+<BaseLayout title="关于" description="关于作者与本站。">
+  <header class="mb-8 flex items-center gap-4">
+    <img
+      src={siteConfig.author.avatar}
+      alt={siteConfig.author.name}
+      width="56"
+      height="56"
+      class="h-14 w-14 rounded-full border border-[var(--border)] object-cover"
+    />
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-[var(--text)]">关于</h1>
+      <p class="mt-0.5 text-sm text-[var(--text-muted)]">{siteConfig.subtitle}</p>
+    </div>
+  </header>
+
+  <article class="prose prose-editorial max-w-none">
+    <h2>关于作者</h2>
+    <ul>
+      <li>2002年出生于福建三明将乐，目前就读于南开大学（本科）软件工程专业</li>
+      <li>虽然专业技术不强，但是对CS胸怀热忱</li>
+      <li>喜欢学习新的技术，但并不是痴于学习的人</li>
+      <li>个人爱好各种各样的运动：打篮球、健身、跑步、划龙舟、游泳、打网球、骑行（后两者只是皮毛）</li>
+      <li>虽然文学功底不强，但是也喜欢偶尔用文学陶冶情操、开导自己，喜欢看闲书、摘抄好的文段</li>
+    </ul>
+
+    <h2>关于本站</h2>
+    <ul>
+      <li>本站主要用于记录自己的生活、学习和所思所想</li>
+      <li>目前开放程度未知</li>
+    </ul>
+
+    <h2>联系方式</h2>
+    <ul>
+      <li>QQ：1194970401</li>
+      <li>微信：同上</li>
+      <li>
+        邮箱：1194970401@qq.com &amp;{' '}
+        <a href="mailto:2013774@mail.nankai.edu.cn">2013774@mail.nankai.edu.cn</a>
+      </li>
+    </ul>
+  </article>
+</BaseLayout>

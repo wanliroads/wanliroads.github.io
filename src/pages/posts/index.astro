@@ -1,0 +1,127 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const categoryCounts = new Map<string, number>();
+for (const post of posts) {
+  const cat = post.data.category || '随笔';
+  categoryCounts.set(cat, (categoryCounts.get(cat) || 0) + 1);
+}
+const categories = Array.from(categoryCounts.entries()).sort((a, b) => b[1] - a[1]);
+
+const postsByYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const y = post.data.pubDate.getFullYear();
+  const list = postsByYear.get(y) || [];
+  list.push(post);
+  postsByYear.set(y, list);
+}
+const years = Array.from(postsByYear.keys()).sort((a, b) => b - a);
+
+const formatMonthDay = (date: Date) =>
+  `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+---
+
+<BaseLayout title="文章" description="全部博客文章归档，支持按分类筛选。">
+  <header class="mb-8">
+    <h1 class="text-2xl font-semibold tracking-tight text-[var(--text)]">文章</h1>
+    <p class="mt-1.5 text-sm text-[var(--text-muted)]">
+      共 {posts.length} 篇公开记录，按时间倒序排列。
+    </p>
+  </header>
+
+  <!-- 分类筛选条 -->
+  <div id="category-filters" class="mb-8 flex flex-wrap gap-2">
+    <button
+      type="button"
+      data-category="all"
+      class="filter-btn active rounded-full border border-[var(--text)] bg-[var(--text)] px-3 py-1 text-xs font-medium text-[var(--bg)] transition-colors cursor-pointer"
+    >
+      全部 ({posts.length})
+    </button>
+    {
+      categories.map(([cat, count]) => (
+        <button
+          type="button"
+          data-category={cat}
+          class="filter-btn rounded-full border border-[var(--border)] bg-transparent px-3 py-1 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--text-faint)] hover:text-[var(--text)] cursor-pointer"
+        >
+          {cat} ({count})
+        </button>
+      ))
+    }
+  </div>
+
+  <!-- 按年份归档 -->
+  <div class="space-y-9">
+    {
+      years.map((year) => (
+        <section class="year-group" data-year={year}>
+          <h2 class="mb-3 text-sm font-semibold tabular-nums text-[var(--text-faint)]">{year}</h2>
+          <ul class="divide-y divide-[var(--border)]/60">
+            {(postsByYear.get(year) || []).map((post) => (
+              <li class="post-item" data-category={post.data.category}>
+                <a
+                  href={`/posts/${post.id}/`}
+                  class="group flex items-baseline justify-between gap-4 py-2.5"
+                >
+                  <span class="text-[15px] text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                    {post.data.title}
+                  </span>
+                  <div class="flex shrink-0 items-center gap-3 text-xs text-[var(--text-faint)]">
+                    <span class="hidden sm:inline rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
+                      {post.data.category}
+                    </span>
+                    <time datetime={post.data.pubDate.toISOString()} class="tabular-nums">
+                      {formatMonthDay(post.data.pubDate)}
+                    </time>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const buttons = document.querySelectorAll('.filter-btn');
+    const items = document.querySelectorAll('.post-item');
+    const groups = document.querySelectorAll('.year-group');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-category');
+
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('bg-[var(--text)]', active);
+          b.classList.toggle('text-[var(--bg)]', active);
+          b.classList.toggle('border-[var(--text)]', active);
+          b.classList.toggle('font-medium', active);
+          b.classList.toggle('bg-transparent', !active);
+          b.classList.toggle('text-[var(--text-muted)]', !active);
+          b.classList.toggle('border-[var(--border)]', !active);
+        });
+
+        items.forEach((el) => {
+          const cat = el.getAttribute('data-category');
+          const visible = selected === 'all' || cat === selected;
+          el.classList.toggle('hidden', !visible);
+        });
+
+        groups.forEach((g) => {
+          const hasVisible = g.querySelector('.post-item:not(.hidden)') !== null;
+          g.classList.toggle('hidden', !hasVisible);
+        });
+      });
+    });
+  })();
+</script>
