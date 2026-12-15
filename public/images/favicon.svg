@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <!-- 宣纸底色渐变 -->
+    <linearGradient id="paper" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7F2E7" />
+      <stop offset="100%" stop-color="#EAE1CE" />
+    </linearGradient>
+    <!-- 远山淡墨晕染 -->
+    <linearGradient id="far-ink" x1="0" y1="18" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7A8288" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#7A8288" stop-opacity="0.08" />
+    </linearGradient>
+    <!-- 近山浓墨晕染 -->
+    <linearGradient id="near-ink" x1="0" y1="26" x2="0" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D2B28" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#2D2B28" stop-opacity="0.18" />
+    </linearGradient>
+    <clipPath id="card">
+      <rect x="2" y="2" width="60" height="60" rx="14" />
+    </clipPath>
+  </defs>
+
+  <!-- 宣纸圆角底 -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#paper)" stroke="#D5C8B0" stroke-width="1.5" />
+
+  <g clip-path="url(#card)">
+    <!-- 右上朱砂印/落日 -->
+    <circle cx="46" cy="17" r="4.2" fill="#B83B2E" opacity="0.88" />
+
+    <!-- 远山：柔滑淡墨连绵 -->
+    <path
+      d="M0 44 C10 34, 18 22, 27 24 C34 25, 38 33, 45 29 C52 25, 57 31, 64 38 L64 62 L0 62 Z"
+      fill="url(#far-ink)"
+    />
+    <path
+      d="M4 42 C12 33, 19 23, 27 24.5 C34 26, 38 33, 45 29.5 C51 26, 56 30, 61 36"
+      stroke="#5C6368"
+      stroke-width="1.4"
+      stroke-linecap="round"
+      opacity="0.7"
+    />
+
+    <!-- 近山：浓墨主峰 -->
+    <path
+      d="M-2 52 C8 43, 15 32, 22 33 C29 34, 34 45, 42 43 C50 41, 56 35, 66 44 L66 64 L-2 64 Z"
+      fill="url(#near-ink)"
+    />
+    <!-- 水墨山脊勾线 -->
+    <path
+      d="M3 49 C10 41, 16 32.5, 22 33.5 C28 34.5, 34 44, 42 42.5 C49 41, 55 36.5, 62 42"
+      stroke="#1F1D1A"
+      stroke-width="2.1"
+      stroke-linecap="round"
+    />
+
+    <!-- 山间蜿蜒留白小路（行万里路） -->
+    <path
+      d="M27 62 C25 54, 38 51, 35 45 C33 41, 27 40, 29 36"
+      stroke="#F7F2E7"
+      stroke-width="3.2"
+      stroke-linecap="round"
+      opacity="0.95"
+    />
+    <path
+      d="M27 62 C25 54, 38 51, 35 45 C33 41, 27 40, 29 36"
+      stroke="#4A453F"
+      stroke-width="1"
+      stroke-linecap="round"
+      stroke-dasharray="0.5 0"
+      opacity="0.35"
+    />
+  </g>
+</svg>
