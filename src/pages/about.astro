@@ -1,6 +1,32 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../site.config';
+
+// 按年份倒序维护：最新一条（数组第一项）自动高亮显示，其余历史介绍自动以灰色归档样式展示
+const authorTimeline = [
+  {
+    period: '2026',
+    items: [
+      '2002 年出生于福建省三明市将乐县，2024 年本科毕业于南开大学软件工程专业，目前是中科院计算所的直博生，预计 2029 年毕业。',
+      '虽然专业技术不强，但是对 CS/AI 抱有一定兴趣。',
+      '喜欢学习新的技术，但并不是痴于学习的人。',
+      '个人曾经爱好各种各样的运动：打篮球、健身、跑步、划龙舟、游泳、打网球、打羽毛球、骑行、爬山。（因为工作和身体原因，长期保持的只剩下健身了）',
+      '虽然文学功底不强，但是也喜欢偶尔用文学陶冶情操、开导自己，喜欢看闲书、摘抄好的文段。（因为工作和懒，已经很久没有看书和摘抄了）',
+      '从心怀生活小确幸的少年变成了有点麻木的打工牛马。',
+      '目前仍在探索的人生课题是：应该躺平还是卷？'
+    ],
+  },
+  {
+    period: '2022',
+    items: [
+      '2002年出生于福建三明将乐，目前就读于南开大学（本科）软件工程专业',
+      '虽然专业技术不强，但是对CS胸怀热忱',
+      '喜欢学习新的技术，但并不是痴于学习的人',
+      '个人爱好各种各样的运动：打篮球、健身、跑步、划龙舟、游泳、打网球、骑行（后两者只是皮毛）',
+      '虽然文学功底不强，但是也喜欢偶尔用文学陶冶情操、开导自己，喜欢看闲书、摘抄好的文段',
+    ],
+  },
+];
 ---
 
 <BaseLayout title="关于" description="关于作者与本站。">
@@ -18,16 +44,49 @@ import { siteConfig } from '../site.config';
     </div>
   </header>
 
-  <article class="prose prose-editorial max-w-none">
-    <h2>关于作者</h2>
-    <ul>
-      <li>2002年出生于福建三明将乐，目前就读于南开大学（本科）软件工程专业</li>
-      <li>虽然专业技术不强，但是对CS胸怀热忱</li>
-      <li>喜欢学习新的技术，但并不是痴于学习的人</li>
-      <li>个人爱好各种各样的运动：打篮球、健身、跑步、划龙舟、游泳、打网球、骑行（后两者只是皮毛）</li>
-      <li>虽然文学功底不强，但是也喜欢偶尔用文学陶冶情操、开导自己，喜欢看闲书、摘抄好的文段</li>
-    </ul>
+  <section class="mb-10">
+    <h2 class="mb-5 text-xl font-semibold tracking-tight text-[var(--text)]">关于作者</h2>
+    <ol class="relative space-y-7 border-l border-[var(--border)] pl-6">
+      {
+        authorTimeline.map((entry, index) => {
+          const isLatest = index === 0;
+          return (
+            <li class="relative">
+              <span
+                class:list={[
+                  'absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg)]',
+                  isLatest ? 'bg-[var(--text)]' : 'bg-[var(--border)]',
+                ]}
+                aria-hidden="true"
+              />
+              <div
+                class:list={[
+                  'mb-2 text-xs font-medium tabular-nums',
+                  isLatest ? 'text-[var(--text)]' : 'text-[var(--text-faint)]',
+                ]}
+              >
+                {entry.period}
+              </div>
+              <ul
+                class:list={[
+                  'list-disc space-y-1.5 pl-5 leading-relaxed',
+                  isLatest
+                    ? 'text-[15px] text-[var(--text)]'
+                    : 'text-sm text-[var(--text-faint)]',
+                ]}
+              >
+                {entry.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </section>
 
+  <article class="prose prose-editorial max-w-none">
     <h2>关于本站</h2>
     <ul>
       <li>本站主要用于记录自己的生活、学习和所思所想</li>
@@ -39,8 +98,8 @@ import { siteConfig } from '../site.config';
       <li>QQ：1194970401</li>
       <li>微信：同上</li>
       <li>
-        邮箱：1194970401@qq.com &amp;{' '}
-        <a href="mailto:2013774@mail.nankai.edu.cn">2013774@mail.nankai.edu.cn</a>
+        邮箱：
+        <a href="mailto:yangyywl@gmail.com">yangyywl@gmail.com</a>
       </li>
     </ul>
   </article>
